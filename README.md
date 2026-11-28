@@ -103,6 +103,9 @@ no hosted service. The money never moves.
 
 - [PACT](https://github.com/Balanov/pact) — the format, the reference CLI and the vectors.
 - [attest](https://github.com/Balanov/attest) — independent Go verifier, offline, fail-closed.
+
+- [pact-conformance](https://github.com/Balanov/pact-conformance) — a GitHub Action that verifies a payment trail in CI and ships a badge.
+- [awesome-pact](https://github.com/Balanov/awesome-pact) — implementations, merchants, adapters and writing about verifiable agent payments. Add yours in one line.
 - [LATCH](https://github.com/Balanov/latch) — the same four-step shape for calls that move no money.
 
 ## License
