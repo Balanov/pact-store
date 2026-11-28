@@ -1,0 +1,33 @@
+# PACT-STORE
+
+> A reference merchant for the PACT wire format. Four operations, canonical JSON, chained digests,
+> zero dependencies, Node.js 20+. Simulated: no payment rail, no money moves. MIT.
+
+## Use this when
+
+You want to see a working PACT merchant, copy one into your own stack, or test an agent against a
+real HTTP implementation before wiring a payment provider.
+
+## Commands
+
+- `node pact-store.mjs serve [--port 8787] [--secret S]`: start the store, open the browser demo.
+- `node pact-store.mjs demo [--out examples/trail.json]`: run the loop offline and print the trail.
+- `npm test`: run the tests, including parity against the reference vectors.
+
+## Endpoints
+
+- GET `/.well-known/pact.json`: discovery.
+- POST `/quote`, `/consent`, `/commit`, `/receipt`, `/trail`.
+- GET `/health`.
+
+## Key files
+
+- [pact-store.mjs](pact-store.mjs): the store, the HTTP surface and the CLI.
+- [lib/canonical.mjs](lib/canonical.mjs): canonical JSON and digests.
+- [app/index.html](app/index.html): the browser demo.
+- [vectors/](vectors): reference vectors copied from the PACT repository.
+
+## Boundaries
+
+A simulation. No payment rail, no identity, no registry, no account, no telemetry. A receipt is not
+proof of settlement.

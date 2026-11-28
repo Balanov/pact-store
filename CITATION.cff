@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use PACT-STORE in your work, please cite it as below."
+title: "PACT-STORE: a reference merchant for the PACT wire format"
+abstract: "A dependency-free Node.js reference merchant implementing the PACT agent payment trail: quote, consent, commit, receipt, chained by digests."
+version: 0.1.0
+date-released: "2026-11-28"
+license: MIT
+repository-code: "https://github.com/Balanov/pact-store"
+type: software
+authors:
+  - family-names: Balanov
+    given-names: Anton
+keywords:
+  - agents
+  - agent-payments
+  - agentic-commerce
+  - protocol
+  - reference-implementation

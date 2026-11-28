@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PACT store - try the agent payment trail in the browser</title>
+<style>
+  :root { --ink:#14171e; --muted:#3a4256; --soft:#7c7a72; --line:#e9e3d6; --bg:#f7f5f0; --primary:#2f6f5e; --accent:#c97b3f; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink);
+    font-family: 'Outfit','Segoe UI',system-ui,sans-serif; line-height:1.6; }
+  .wrap { max-width: 960px; margin:0 auto; padding: 40px 24px 72px; }
+  h1 { font-family:'DM Serif Display',Georgia,serif; font-weight:400; font-size:34px; margin:0 0 8px; }
+  .lede { color:var(--muted); max-width: 62ch; margin:0 0 26px; }
+  .bar { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin:0 0 22px; }
+  button { font: inherit; padding:10px 16px; border-radius:10px; border:1px solid var(--line);
+    background:#fff; cursor:pointer; transition:all .15s ease; }
+  button:hover:not(:disabled) { border-color:var(--primary); color:var(--primary); transform:translateY(-1px); }
+  button:disabled { opacity:.45; cursor:not-allowed; }
+  button.primary { background:var(--primary); color:#fff; border-color:var(--primary); }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+  @media (max-width:820px) { .grid { grid-template-columns:1fr; } }
+  .card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:18px 20px; }
+  .card h2 { font-size:15px; margin:0 0 10px; letter-spacing:.02em; }
+  pre { background:#14171e; color:#e8e6e1; border-radius:12px; padding:14px 16px; overflow:auto;
+    font-family:'JetBrains Mono',ui-monospace,monospace; font-size:12px; line-height:1.55; margin:0; max-height:420px; }
+  .note { font-size:13px; color:var(--soft); }
+  .ok { color:var(--primary); font-weight:600; }
+  .bad { color:var(--accent); font-weight:600; }
+  a { color:var(--primary); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>PACT store</h1>
+  <p class="lede">A reference merchant for the PACT wire format, running entirely in your browser.
+     Quote, consent, commit, receipt &mdash; every step hashed and chained to the one before it.
+     No payment rail moves money: this is a format demo.</p>
+  <div class="bar">
+    <button id="run" class="primary">Run the whole loop</button>
+    <button id="reset">Reset</button>
+    <span id="status" class="note">idle</span>
+  </div>
+  <div class="grid">
+    <div class="card">
+      <h2>Trail</h2>
+      <pre id="out">press "Run the whole loop"</pre>
+    </div>
+    <div class="card">
+      <h2>What just happened</h2>
+      <pre id="story">-</pre>
+      <p class="note">Change one amount in the code and the chain stops verifying.
+      That is the whole point: a receipt is not proof, the chain is.</p>
+      <p class="note"><a href="https://github.com/Balanov/pact">PACT format</a> &middot;
+      <a href="https://github.com/Balanov/attest">attest verifier</a></p>
+    </div>
+  </div>
+</div>
+<script>
+function canonical(value) {
+  if (value === null || value === undefined) return "null";
+  if (typeof value !== "object") return JSON.stringify(value);
+  if (Array.isArray(value)) return "[" + value.map(canonical).join(",") + "]";
+  var keys = Object.keys(value).filter(function (k) { return value[k] !== undefined; }).sort();
+  return "{" + keys.map(function (k) { return JSON.stringify(k) + ":" + canonical(value[k]); }).join(",") + "}";
+}
+async function sha256(text) {
+  var bytes = new TextEncoder().encode(text);
+  var buf = await crypto.subtle.digest("SHA-256", bytes);
+  return Array.from(new Uint8Array(buf)).map(function (b) { return b.toString(16).padStart(2, "0"); }).join("");
+}
+var OWN = { offer: "offer_digest", consent: "consent_digest", commit: "commit_digest", receipt: "receipt_digest" };
+function stepBody(step) {
+  var copy = Object.assign({}, step);
+  delete copy.prev_digest;
+  var own = OWN[step.kind];
+  if (own) delete copy[own];
+  return copy;
+}
+async function stepDigest(step) { return "sha256:" + await sha256(canonical(stepBody(step))); }
+
+var state = { store: {}, trail: [] };
+
+async function quote() {
+  var body = {
+    kind: "offer", merchant: "https://store.pact.local", currency: "EUR",
+    items: [{ sku: "KB-87", qty: 1, unit_price: 129.0, name: "Keyboard 87" },
+            { sku: "CABLE-2M", qty: 2, unit_price: 8.5, name: "Cable 2m" }],
+    expires_at: null, idempotency_key: null, created_at: new Date().toISOString()
+  };
+  body.offer_digest = await stepDigest(body);
+  state.store[body.offer_digest] = body;
+  return body;
+}
+async function consent(offer) {
+  var body = { kind: "consent", offer_digest: offer.offer_digest, approver: "user:local",
+               decided_at: new Date().toISOString(), scope: "commit" };
+  body.consent_digest = await stepDigest(body);
+  state.store[body.consent_digest] = body;
+  return body;
+}
+async function commitStep(offer, approval) {
+  var body = { kind: "commit", offer_digest: offer.offer_digest, consent_digest: approval.consent_digest,
+               idempotency_key: "idem-0001", at: new Date().toISOString() };
+  body.commit_digest = await stepDigest(body);
+  state.store[body.commit_digest] = body;
+  return body;
+}
+async function receipt(committed, offer) {
+  var total = offer.items.reduce(function (s, i) { return s + i.unit_price * i.qty; }, 0);
+  var body = { kind: "receipt", commit_digest: committed.commit_digest, merchant: offer.merchant,
+               reference: "PSP-REF-0001", settled_amount: total, currency: offer.currency,
+               at: new Date().toISOString(), provider_assertion: null };
+  body.receipt_digest = await stepDigest(body);
+  state.store[body.receipt_digest] = body;
+  return body;
+}
+async function sealChain(steps) {
+  var prev = null;
+  var out = [];
+  for (var i = 0; i < steps.length; i += 1) {
+    var step = Object.assign({}, steps[i]);
+    step.prev_digest = prev;
+    var own = OWN[step.kind];
+    step[own] = await stepDigest(step);
+    out.push(step);
+    prev = await stepDigest(step);
+  }
+  return out;
+}
+async function verify(trail) {
+  var problems = [];
+  var prev = null;
+  for (var i = 0; i < trail.steps.length; i += 1) {
+    var step = trail.steps[i];
+    var d = await stepDigest(step);
+    if (step[OWN[step.kind]] !== d) problems.push("digest_mismatch at step " + i);
+    if ((step.prev_digest || null) !== prev) problems.push("chain_break at step " + i);
+    prev = d;
+  }
+  var offer = trail.steps[0], approval = trail.steps[1], committed = trail.steps[2], settled = trail.steps[3];
+  if (approval.offer_digest !== committed.offer_digest) problems.push("consent_not_bound_to_offer");
+  if (settled.commit_digest !== committed.commit_digest) problems.push("receipt_not_bound_to_commit");
+  var total = offer.items.reduce(function (s, i) { return s + i.unit_price * i.qty; }, 0);
+  if (Math.abs(total - settled.settled_amount) > 0.005) problems.push("amount_mismatch");
+  return problems;
+}
+function setStatus(text, cls) {
+  var el = document.getElementById("status");
+  el.textContent = text;
+  el.className = "note " + (cls || "");
+}
+document.getElementById("run").addEventListener("click", async function () {
+  setStatus("running");
+  var offer = await quote();
+  var approval = await consent(offer);
+  var committed = await commitStep(offer, approval);
+  var settled = await receipt(committed, offer);
+  var trail = { kind: "trail", version: "0.1.0", steps: await sealChain([offer, approval, committed, settled]) };
+  var problems = await verify(trail);
+  document.getElementById("out").textContent = JSON.stringify(trail, null, 2);
+  var lines = [];
+  lines.push("1. quote     " + offer.offer_digest.slice(0, 26) + "...");
+  lines.push("   exact terms, no effects");
+  lines.push("2. consent   " + approval.consent_digest.slice(0, 26) + "...");
+  lines.push("   approval bound to that offer digest");
+  lines.push("3. commit    " + committed.commit_digest.slice(0, 26) + "...");
+  lines.push("   one effect, exactly once, idempotency key set");
+  lines.push("4. receipt   " + settled.receipt_digest.slice(0, 26) + "...");
+  lines.push("   settled " + settled.settled_amount + " " + settled.currency);
+  lines.push("");
+  lines.push("each step carries prev_digest = digest of the previous step");
+  document.getElementById("story").textContent = lines.join("\n");
+  if (problems.length === 0) {
+    setStatus("VERIFIED - the chain holds", "ok");
+  } else {
+    setStatus("REJECTED - " + problems.join(", "), "bad");
+  }
+});
+document.getElementById("reset").addEventListener("click", function () {
+  state = { store: {}, trail: [] };
+  document.getElementById("out").textContent = 'press "Run the whole loop"';
+  document.getElementById("story").textContent = "-";
+  setStatus("idle");
+});
+</script>
+</body>
+</html>

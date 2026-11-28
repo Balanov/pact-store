@@ -1,0 +1,34 @@
+{
+  "name": "pact-store",
+  "version": "0.1.0",
+  "description": "A reference merchant for the PACT wire format: quote, consent, commit, receipt.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Balanov/pact-store.git"
+  },
+  "type": "module",
+  "bin": {
+    "pact-store": "./pact-store.mjs"
+  },
+  "exports": "./pact-store.mjs",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "demo": "node pact-store.mjs demo",
+    "serve": "node pact-store.mjs serve",
+    "vectors": "node --test test/store.test.mjs"
+  },
+  "keywords": [
+    "agents",
+    "agent-payments",
+    "agentic-commerce",
+    "pact",
+    "protocol",
+    "reference-implementation",
+    "local-first"
+  ],
+  "author": "Anton Balanov",
+  "license": "MIT"
+}
