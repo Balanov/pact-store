@@ -14,6 +14,8 @@
 A merchant that speaks PACT, in one file, with nothing installed. Quote, consent, commit,
 receipt, all hashed and chained, so you can see the whole loop and then break it on purpose.
 
+PACT here means Protocol for Agent-initiated Commerce Transactions - the format in [github.com/Balanov/pact](https://github.com/Balanov/pact), not the unrelated PACT by openpactprotocol.
+
 ## Run
 
 ```bash

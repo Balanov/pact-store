@@ -20,6 +20,8 @@
 
 Денег он не двигает. Это демонстрация формата, и об этом сказано в каждом ответе.
 
+PACT здесь — это Protocol for Agent-initiated Commerce Transactions, формат из [Balanov/pact](https://github.com/Balanov/pact), а не другой PACT от openpactprotocol.
+
 ## Запуск
 
 Node.js 20+. Без установки, без зависимостей, без аккаунта.
