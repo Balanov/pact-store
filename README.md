@@ -1,4 +1,8 @@
 <div align="center">
+  <img src="docs/readme/hero.png" alt="PACT-STORE: a reference merchant - run the loop locally, then break it on purpose" width="100%">
+</div>
+
+<div align="center">
   <h1>PACT-STORE</h1>
   <p><strong>A reference merchant for the PACT wire format.</strong></p>
   <p>four operations · canonical JSON · chained digests · browser demo in 30 seconds</p>
