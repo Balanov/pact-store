@@ -1,0 +1,288 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "PACT-STORE",
+    "version": "0.1.0",
+    "summary": "Reference merchant for the PACT wire format.",
+    "description": "A simulated merchant. No payment rail, no money moves.",
+    "license": {
+      "name": "MIT"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:8787"
+    }
+  ],
+  "paths": {
+    "/.well-known/pact.json": {
+      "get": {
+        "summary": "Discovery",
+        "responses": {
+          "200": {
+            "description": "Version, merchant and endpoints"
+          }
+        },
+        "x-pact-role": "discovery"
+      }
+    },
+    "/quote": {
+      "post": {
+        "summary": "Quote exact terms",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "currency",
+                  "items"
+                ],
+                "properties": {
+                  "currency": {
+                    "type": "string"
+                  },
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "sku",
+                        "qty",
+                        "unit_price"
+                      ],
+                      "properties": {
+                        "sku": {
+                          "type": "string"
+                        },
+                        "qty": {
+                          "type": "number"
+                        },
+                        "unit_price": {
+                          "type": "number"
+                        },
+                        "name": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  "expires_at": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "An offer with its digest"
+          }
+        },
+        "x-pact-role": "quote"
+      }
+    },
+    "/consent": {
+      "post": {
+        "summary": "Approve one offer digest",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "offer_digest"
+                ],
+                "properties": {
+                  "offer_digest": {
+                    "type": "string"
+                  },
+                  "approver": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "A consent bound to that digest"
+          },
+          "400": {
+            "description": "unknown_offer"
+          }
+        },
+        "x-pact-role": "consent"
+      }
+    },
+    "/commit": {
+      "post": {
+        "summary": "Commit once against the consent",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "offer_digest",
+                  "consent_digest"
+                ],
+                "properties": {
+                  "offer_digest": {
+                    "type": "string"
+                  },
+                  "consent_digest": {
+                    "type": "string"
+                  },
+                  "idempotency_key": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "A commit digest"
+          },
+          "400": {
+            "description": "missing_consent or consent_not_bound_to_offer"
+          }
+        },
+        "x-pact-role": "commit"
+      }
+    },
+    "/receipt": {
+      "post": {
+        "summary": "Settle the commit",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "commit_digest"
+                ],
+                "properties": {
+                  "commit_digest": {
+                    "type": "string"
+                  },
+                  "reference": {
+                    "type": "string"
+                  },
+                  "provider_assertion": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "A receipt settling the commit"
+          },
+          "400": {
+            "description": "unknown_commit"
+          }
+        },
+        "x-pact-role": "receipt"
+      }
+    },
+    "/trail": {
+      "post": {
+        "summary": "The chained trail",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "offer_digest": {
+                    "type": "string"
+                  },
+                  "consent_digest": {
+                    "type": "string"
+                  },
+                  "commit_digest": {
+                    "type": "string"
+                  },
+                  "receipt_digest": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "A trail with prev_digest on every step"
+          }
+        },
+        "x-pact-role": "trail"
+      }
+    },
+    "/health": {
+      "get": {
+        "summary": "Liveness",
+        "responses": {
+          "200": {
+            "description": "ok"
+          }
+        },
+        "x-pact-role": "health"
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Trail": {
+        "type": "object",
+        "required": [
+          "kind",
+          "version",
+          "steps"
+        ],
+        "properties": {
+          "kind": {
+            "const": "trail"
+          },
+          "version": {
+            "type": "string"
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        }
+      }
+    }
+  }
+}

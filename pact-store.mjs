@@ -232,6 +232,13 @@ export function createStoreServer(options = {}) {
           notes: "Simulated merchant. No payment rail, no money moves.",
         });
       }
+      if (req.method === "GET" && url.pathname === "/openapi.json") {
+        const spec = existsSync(join(HERE, "openapi.json"))
+          ? readFileSync(join(HERE, "openapi.json"), "utf8")
+          : JSON.stringify({ openapi: "3.1.0", info: { title: "PACT-STORE", version: "0.1.0" } });
+        res.writeHead(200, { "content-type": "application/json; charset=utf-8" });
+        return res.end(spec);
+      }
       if (req.method === "GET" && url.pathname === "/health") return send(res, 200, { ok: true });
       if (req.method === "GET" && url.pathname === "/") {
         const html = existsSync(join(HERE, "app", "index.html"))
