@@ -1,5 +1,6 @@
 <div align="center">
   <img src="docs/readme/poster.webp" alt="A receipt sheet with four chained hash tiles: a receipt is not proof, the chain is" width="100%">
+  <p><a href="https://github.com/Balanov/pact-store/actions/workflows/ci.yml"><img src="https://github.com/Balanov/pact-store/actions/workflows/ci.yml/badge.svg" alt="CI"></a> <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green.svg" alt="MIT license"></a> <a href="https://github.com/Balanov/pact-store"><img src="https://img.shields.io/github/stars/Balanov/pact-store?style=flat-square&label=stars" alt="Stars"></a></p>
   <p><strong>The reference merchant for PACT.</strong></p>
   <p>four operations · zero dependencies · browser demo · MIT</p>
   <p>
@@ -69,6 +70,13 @@ moves.
 - [attest](https://github.com/Balanov/attest) - independent Go verifier.
 - [pact-conformance](https://github.com/Balanov/pact-conformance) - verify a trail in CI.
 - [awesome-pact](https://github.com/Balanov/awesome-pact) - implementations and adapters.
+
+## Related projects
+
+- [readiness-probe](https://github.com/Balanov/readiness-probe) - measures what an AI shopping agent can actually read from a storefront.
+- [latch](https://github.com/Balanov/latch) - one tiny HTTPS contract between any agent and any service.
+- [equal](https://github.com/Balanov/equal) - turns real API traffic into a local sandbox and an OpenAPI spec.
+- [agent-roi](https://github.com/Balanov/agent-roi) - an open ROI calculator for agentic automation.
 
 ## License
 
