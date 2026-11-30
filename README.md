@@ -87,6 +87,8 @@ moves.
 - [equal](https://github.com/Balanov/equal) - turns real API traffic into a local sandbox and an OpenAPI spec.
 - [agent-roi](https://github.com/Balanov/agent-roi) - an open ROI calculator for agentic automation.
 
+- [balanov.pro](https://balanov.pro/ai-agent-platform/) - the wider ecosystem: practical pages on AI agents, contracts and verification (in Russian).
+
 ## License
 
 MIT. See [LICENSE](LICENSE). Contributions: [CONTRIBUTING.md](CONTRIBUTING.md).
