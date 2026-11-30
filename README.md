@@ -1,6 +1,6 @@
 <div align="center">
   <img src="docs/readme/poster.webp" alt="A receipt sheet with four chained hash tiles: a receipt is not proof, the chain is" width="100%">
-  <p><a href="https://github.com/Balanov/pact-store/actions/workflows/ci.yml"><img src="https://github.com/Balanov/pact-store/actions/workflows/ci.yml/badge.svg" alt="CI"></a> <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green.svg" alt="MIT license"></a> <a href="https://github.com/Balanov/pact-store"><img src="https://img.shields.io/github/stars/Balanov/pact-store?style=flat-square&label=stars" alt="Stars"></a></p>
+  <p><a href="https://github.com/Balanov/pact-store/actions/workflows/ci.yml"><img src="https://github.com/Balanov/pact-store/actions/workflows/ci.yml/badge.svg" alt="CI"></a> <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green.svg" alt="MIT license"></a> <a href="https://github.com/Balanov/pact-store"><img src="https://img.shields.io/github/stars/Balanov/pact-store?style=flat-square&label=stars" alt="Stars"></a> <a href="https://www.npmjs.com/package/pact-store"><img src="https://img.shields.io/npm/v/pact-store.svg" alt="npm"></a></p>
   <p><strong>The reference merchant for PACT.</strong></p>
   <p>four operations · zero dependencies · browser demo · MIT</p>
   <p>
@@ -20,6 +20,15 @@ PACT here means Protocol for Agent-initiated Commerce Transactions - the format 
 ## Run
 
 ```bash
+npm i -g pact-store
+
+pact-store serve      # http://127.0.0.1:8787
+pact-store demo       # offline, writes examples/trail.json
+```
+
+Or run it from a clone, with no install step at all:
+
+```bash
 git clone https://github.com/Balanov/pact-store
 cd pact-store
 
@@ -28,7 +37,7 @@ node pact-store.mjs demo       # offline, writes examples/trail.json
 node --test test/store.test.mjs
 ```
 
-Node.js 20+. No install step, no dependencies.
+Node.js 20+. No dependencies.
 
 ## Endpoints
 
