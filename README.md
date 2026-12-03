@@ -12,6 +12,18 @@
   </p>
 </div>
 
+**The problem.** There is no reference merchant for agent payments, so every implementation writes its own and nobody can compare them.
+
+**What you get.**
+
+- One file, zero dependencies, Node.js 20 and up.
+- A browser demo - walk the four steps by hand and break one on purpose.
+- The four operations as plain HTTP endpoints, so any client can be tested against it.
+- A reference implementation of the wire format, written to be read.
+- Comes with the fixtures and the vectors, so a verifier can be tested offline.
+- MIT, and a template for your own store.
+
+
 A merchant that speaks PACT, in one file, with nothing installed. Quote, consent, commit,
 receipt, all hashed and chained, so you can see the whole loop and then break it on purpose.
 
